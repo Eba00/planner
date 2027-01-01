@@ -88,7 +88,8 @@ input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:soli
 .slot select{appearance:none;width:100%;min-height:26px;flex:1;border:0;background:transparent;color:var(--mut);font:16px/1.2 Figtree,system-ui,sans-serif;text-align:center;text-align-last:center;padding:0 2px;cursor:pointer;opacity:1;text-overflow:ellipsis}
 .slot.on select{color:var(--ink);font-weight:600}.slot.on select{min-height:24px}
 .grip{border:0;background:transparent;padding:0;min-height:34px;color:var(--mut);display:grid;place-items:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:8px}.grip svg{width:16px;height:16px;pointer-events:none}
-.task{background:var(--card);position:relative}.moving .task{transition:transform .15s}.moving .task.held{z-index:2;transition:none;box-shadow:0 4px 16px #0004;border-radius:10px}.held .grip{cursor:grabbing}
+.task{background:var(--card);position:relative} @media(max-width:679px){#page .wrap{padding-inline:10px}#page .box{padding-inline:12px}.task{grid-template-columns:30px 74px minmax(0,1fr) 20px}.task .x{padding:7px 4px 7px 8px}.slot.on{border-left-width:3px}.slot select{padding:0}.grip svg{width:10px;height:10px;opacity:.7}}
+.moving .task{transition:transform .15s}.moving .task.held{z-index:2;transition:none;box-shadow:0 4px 16px #0004;border-radius:10px}.held .grip{cursor:grabbing}
 @media(min-width:680px){.task{grid-template-columns:36px 196px minmax(0,1fr) 38px}.slot.on{flex-direction:row;align-items:center}.slot.on::after{content:"–";order:1}.slot.on select+select{order:2}}
 .area .btn{padding:0 14px}.io{display:flex;flex-wrap:wrap;gap:10px}.slot option{background:var(--card);color:var(--ink)}
 .area{--head:light-dark(var(--x),color-mix(in oklab,var(--y) 85%,#fff));--card:light-dark(#fff,color-mix(in oklab,var(--x) 40%,#171717));--mut:light-dark(#57504f,#d2cbd0);background:light-dark(var(--y),color-mix(in oklab,var(--x) 42%,#171717));border-color:light-dark(color-mix(in oklab,var(--x) 35%,var(--y)),var(--x))}.area textarea{flex:1 0 auto}
@@ -177,7 +178,7 @@ const box=(t,span,body)=>`<section class="box s${span}"><h2>${t}</h2>${body}</se
 const hero=(t,sub='',more='')=>`<div class="hero ging"><h1>${t}</h1>${sub?`<p class="date">${sub}</p>`:''}${more}</div>`;
 const clock=t=>{const h=Math.floor(t/60)%24;return`${h%12||12}:${p2(t%60)} ${h<12?'AM':'PM'}`};
 const times=Array.from({length:48},(_,i)=>`<option value="${i*30}">${clock(i*30)}</option>`).join('');
-const sel=(i,f,l)=>`<select id="${doc}_t${i}${f}" data-f="t${i}${f}" aria-label="Task ${i+1} ${l} time"><option value="">${f=='s'?'Add time':'End'}</option>${times}</select>`;
+const sel=(i,f,l)=>`<select id="${doc}_t${i}${f}" data-f="t${i}${f}" aria-label="Task ${i+1} ${l} time"><option value="">${f=='s'?'Time':'End'}</option>${times}</select>`;
 const old=(t,b)=>`<section class="box s6" id="old" hidden><h2>${t}</h2><p>Kept from before the layout changed. Clear these lines and the box goes away.</p>${b}</section>`;
 const row=i=>`<div class="task"><label><input type="checkbox" id="${doc}_t${i}d" data-f="t${i}d" aria-label="Task ${i+1} done"></label><div class="slot" data-i="${i}">${sel(i,'s','start')}${sel(i,'e','end')}</div>${ta(`t${i}x`,`Task ${i+1}`,'x')}<button type="button" class="grip" data-i="${i}" aria-label="Move task ${i+1}. Drag it, or press the up and down arrow keys."><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.6"/><circle cx="11" cy="3" r="1.6"/><circle cx="5" cy="8" r="1.6"/><circle cx="11" cy="8" r="1.6"/><circle cx="5" cy="13" r="1.6"/><circle cx="11" cy="13" r="1.6"/></svg></button></div>`;
 /* ---------- skies ---------- */
@@ -285,7 +286,7 @@ function fill(all){
   if(birth()!=drawn&&/^(year|m-|d-)/.test(route)&&!page.contains(document.activeElement))return go();
   if($('bm')&&![$('bm'),$('bd')].includes(document.activeElement)){const[a,b]=(birth()||'0-0').split('-');$('bm').value=a;$('bd').selectedIndex=+b}
   const{k,m}=parse(route),v=doc?view(doc):{};
-  if(k=='d'){let n=Math.max(18,+v.n||0);for(const f in v){const x=/^t(\d+)[wxdse]$/.exec(f);if(x&&v[f])n=Math.max(n,+x[1]+1)}
+  if(k=='d'){let n=Math.max(8,+v.n||0);for(const f in v){const x=/^t(\d+)[wxdse]$/.exec(f);if(x&&v[f])n=Math.max(n,+x[1]+1)}
     const t=$('tasks');while(t.children.length<Math.min(n,200))t.insertAdjacentHTML('beforeend',row(t.children.length))}
   const o=$('old');if(o)o.hidden=!(k=='d'?['p0','p1','p2','notes']:['w0','w1','w2']).some(f=>v[f])&&!o.contains(document.activeElement);
   for(const e of $('page').querySelectorAll('[data-f]')){
@@ -295,7 +296,7 @@ function fill(all){
     const s=x==null?'':String(x);if(e.value!==s){e.value=s;grow(e)}else if(all)grow(e);
   }
   for(const t of $('page').querySelectorAll('.slot')){const i=t.dataset.i,a=v[`t${i}s`],z=v[`t${i}e`],[x,y]=t.children,on=!!a;
-    t.classList.toggle('on',on);y.hidden=!on;x.options[0].textContent=on?'No time':v[`t${i}w`]||'Add time';}
+    t.classList.toggle('on',on);y.hidden=!on;x.options[0].textContent=on?'No time':v[`t${i}w`]||'Time';}
   for(const b of $('page').querySelectorAll('.rate button'))b.setAttribute('aria-pressed',String(v.rate==b.dataset.v));
   if(k=='r'){let n=0,all=0;for(let d=1;d<=days(m);d++){const o=view(dayId(m,d));if((o.q||'').trim()){all++;if(o.qd)n++}}$('qn').textContent=`${n} / ${all}`}
   if(k=='vision')for(const g of document.querySelectorAll('.pics')){
@@ -338,7 +339,7 @@ page.addEventListener('beforeinput',e=>{const t=e.target;if(t.tagName!='TEXTAREA
   const p=t.selectionStart,a=t.value.lastIndexOf('\n',p-1)+1,line=t.value.slice(a,p);if(!/^\s*•/.test(line))return;
   e.preventDefault();if(line.trim()=='•'){t.setSelectionRange(a,p);if(!document.execCommand('delete')){t.setRangeText('');t.dispatchEvent(new Event('input',{bubbles:true}))}}else type(t,'\n• ')});
 page.addEventListener('focusout',()=>{typed=0;if(doc)send(doc);setTimeout(fill)});
-page.addEventListener('keydown',e=>{const x=/^t(\d+)x$/.exec(e.target.dataset?.f||'');if(!x||e.key!='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();$(`${doc}_t${+x[1]+1}x`)?.focus()});
+page.addEventListener('keydown',e=>{const x=/^t(\d+)x$/.exec(e.target.dataset?.f||'');if(!x||e.key!='Enter'||e.shiftKey||e.isComposing)return;e.preventDefault();const nx=$(`${doc}_t${+x[1]+1}x`);nx?nx.focus():$('more').click()});
 page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id=='connect')return connect();if(b.id=='syncnow')return syncNow();if(b.id=='unlink')return unlink();if(b.id=='save')return backup();if(b.id=='load')return $('bfile').click();
   if(b.classList.contains('dots')){
